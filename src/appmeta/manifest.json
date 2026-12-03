@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "id": "app.piitaya.ha-busy-bar",
+  "name": "Home Assistant Remote",
+  "version": "0.1.0",
+  "api_version": "27.12.0",
+  "description": "Fast Home Assistant remote built around the wheel",
+  "author": "Paul Bottein",
+  "heap_size_kib": 256
+}

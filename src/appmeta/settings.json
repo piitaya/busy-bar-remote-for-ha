@@ -1,0 +1,25 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "url": {
+      "type": "string",
+      "label": "Home Assistant URL",
+      "default": "",
+      "max_length": 128
+    },
+    "token": {
+      "type": "string",
+      "label": "Long-lived access token",
+      "default": "",
+      "max_length": 255,
+      "sensitive": true
+    },
+    "label": {
+      "type": "string",
+      "label": "Label of the entities to show",
+      "default": "busy_bar",
+      "max_length": 64
+    }
+  }
+}
