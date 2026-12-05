@@ -7,6 +7,9 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "build": "busy-cli build",
     "app:install": "busy-cli app install",
     "app:uninstall": "busy-cli app uninstall",
@@ -18,8 +21,10 @@
   },
   "devDependencies": {
     "@busy-app/cli": "^0.6.0",
+    "prettier": "3.10.2",
     "typescript": "~6.0.3",
-    "vite": "8.1.4"
+    "vite": "8.1.4",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@busy-app/busy-lib": "^0.21.1"

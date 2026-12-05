@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "version": 1,
+  "version": 2,
   "fields": {
     "url": {
       "type": "string",
@@ -20,6 +20,25 @@
       "label": "Label of the entities to show",
       "default": "busy_bar",
       "max_length": 64
+    },
+    "language": {
+      "type": "enum",
+      "label": "Language",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Same as Home Assistant"
+        },
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "fr",
+          "label": "French"
+        }
+      ]
     }
   }
 }

@@ -1,6 +1,20 @@
 {
-  "category": "",
-  "short_description": "",
-  "description": "",
-  "changelog": ""
+  "category": "smart-home",
+  "short_description": "Control the Home Assistant devices you use every day from the wheel of your BUSY Bar.",
+  "description": "## How it works\nAdd a label to the Home Assistant entities you use every day, and they show up as one list on the bar, sorted by room. Turn the wheel to pick one and press Start to switch it on or off.\n\nPress OK to adjust it. The wheel then sets what the device has: the brightness, color or white temperature of a light, the position of a shutter or valve, the speed of a fan, the volume of a speaker, the target of a thermostat or humidifier, or the height of a standing desk. For a select, the wheel goes through its options and Start sets the one you chose. Scenes, scripts and buttons run with Start, automations turn on and off, and sensors show their value, with a door showing Open or Closed. Icons move while a device works: a fan turns, a thermostat shows a flame while it heats, and a smoke alert blinks red.\n\nEntities can be reordered: hold OK on one, move it with the wheel and press OK to drop it.\n\n## Setup\n1. In Home Assistant, add a label, for example **BUSY Bar**, to the entities you want.\n2. In your Home Assistant profile, under Security, create a long-lived access token.\n3. In the app's settings on the BUSY Bar, fill in the Home Assistant address (for example http://192.168.1.10:8123), the token and the name of the label.\n\nNo Home Assistant at hand? Press Start on the setup screen to try a demo home with lights, a shutter, a speaker and a thermostat. Back returns to the setup screen.\n\nThe app needs BUSY Bar firmware 1.4.1 or later. It only talks to your Home Assistant, on your local network. It speaks English or French, following Home Assistant unless you pick a language in the settings.\n\nRemote for HA is an independent app, not affiliated with or endorsed by Home Assistant or the Open Home Foundation. Open source (MIT).",
+  "changelog": "First release.",
+  "screenshots": [
+    "screenshots/front-1.png",
+    "screenshots/front-2.png",
+    "screenshots/front-3.png",
+    "screenshots/front-4.png",
+    "screenshots/front-5.png",
+    "screenshots/front-6.png",
+    "screenshots/front-7.png",
+    "screenshots/front-8.png"
+  ],
+  "back_screenshots": [
+    "screenshots/back-1.png",
+    "screenshots/back-2.png"
+  ]
 }
