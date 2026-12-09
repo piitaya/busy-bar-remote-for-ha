@@ -1,6 +1,6 @@
 import { adjustAction, pressAction, type Action, type ServiceCall } from "./domain/actions";
 import { initialValue, modesOf, needsConfirm, step } from "./domain/adjust";
-import type { AdjustMode, Entity } from "./domain/entity";
+import { isOpenable, type AdjustMode, type Entity } from "./domain/entity";
 import { applyOrder, move } from "./domain/order";
 import { HttpError } from "./ha/client";
 import type { Loaded } from "./ha/entities";
@@ -20,6 +20,7 @@ export const LOADING_MS = 600;
 export const PULSE_MS = 600;
 export const TURNING_MS = 1500;
 export const BACK_LAG_MS = 250;
+export const HOLD_MS = 5000;
 const MAX_QUIET_FAILURES = 2;
 
 export type Ha = {
@@ -50,6 +51,7 @@ export type App = {
 type Status = { kind: "loading" } | { kind: "ready" } | { kind: "message"; text: string; alert: boolean };
 type Adjust = { mode: AdjustMode; value: number; changed: boolean };
 type Notice = { id: string; text: string };
+type Held = { patch: Partial<Entity>; until: number };
 type TimerName = "loading" | "refresh" | "apply" | "notice" | "idle" | "pulse" | "back";
 type Screen = { front: Element[]; key: string; back: () => Element[] };
 
@@ -85,6 +87,7 @@ export function createApp(ha: Ha, { label, order, redraw, report, demo = false }
   let pulses = 0;
   let pulsing = false;
   let back: { key: string; elements: Element[] } | null = null;
+  const held = new Map<string, Held>();
   const badge = demoBadge();
 
   const current = (): Entity | undefined => entities[index];
@@ -136,13 +139,31 @@ export function createApp(ha: Ha, { label, order, redraw, report, demo = false }
     return { front: entityScreen(e, text), key: "list", back: () => backList(entities, index, help) };
   }
 
-  function accept(next: Entity[]): void {
+  function keepHeld(): boolean {
+    const now = Date.now();
+    let kept = false;
+    held.forEach(({ patch, until }, id) => {
+      const e = entities.find((it) => it.id === id);
+      const keys = Object.keys(patch) as (keyof Entity)[];
+      if (!e || now >= until || keys.every((key) => e[key] === patch[key])) {
+        held.delete(id);
+        return;
+      }
+      Object.assign(e, patch);
+      kept = true;
+    });
+    return kept;
+  }
+
+  function accept(next: Entity[]): boolean {
     const id = current()?.id;
     entities = applyOrder(next, moving ? entities.map((e) => e.id) : saved);
+    const kept = keepHeld();
     const found = entities.findIndex((e) => e.id === id);
     index = found >= 0 ? found : Math.min(index, Math.max(0, entities.length - 1));
     status = { kind: "ready" };
     syncAdjust(found >= 0);
+    return kept;
   }
 
   async function refresh(): Promise<void> {
@@ -163,10 +184,8 @@ export function createApp(ha: Ha, { label, order, redraw, report, demo = false }
       const { key, entities: next } = await ha.loadEntities(acceptedKey);
       failures = 0;
       if (!next) status = { kind: "ready" };
-      else if (edits === startEdits && pendingCalls === 0) {
-        accept(next);
-        acceptedKey = key;
-      } else reloadQueued = true;
+      else if (edits === startEdits && pendingCalls === 0) acceptedKey = accept(next) ? null : key;
+      else reloadQueued = true;
     } catch (err) {
       report(err);
       failures++;
@@ -212,6 +231,8 @@ export function createApp(ha: Ha, { label, order, redraw, report, demo = false }
     const before = revert && action.patch ? pick(e, Object.keys(action.patch)) : null;
     if (action.patch) {
       Object.assign(e, action.patch);
+      if (!isOpenable(e))
+        held.set(e.id, { patch: { ...held.get(e.id)?.patch, ...action.patch }, until: Date.now() + HOLD_MS });
       acceptedKey = null;
       edits++;
     }
@@ -220,6 +241,7 @@ export function createApp(ha: Ha, { label, order, redraw, report, demo = false }
       .callService(action.call)
       .catch((err) => {
         report(err);
+        held.delete(e.id);
         if (before) {
           Object.assign(e, before);
           if (adjust?.mode === "level") adjust.value = initialValue(e, "level");
