@@ -15,8 +15,8 @@ import { iconOf } from "./icons";
 import { LOADING, motionOf } from "./motion";
 import {
   areaLabel,
-  bar,
   iconElement,
+  listBar,
   movingIcon,
   NAME_Y,
   nameLabel,
@@ -31,21 +31,20 @@ import {
 
 type Align = "top_left" | "top_right";
 
-export function entityScreen(e: Entity, notice?: string): Element[] {
+export function entityScreen(e: Entity, index: number, total: number, notice?: string): Element[] {
   const hex = hexOf(e);
   const off = isInactive(e);
   const value = notice ?? valueOf(e);
   const at = position(e);
   const motion = off ? null : motionOf(e);
-  const elements: Element[] = [
+  return [
     motion ? movingIcon(motion) : iconElement(iconOf(e, at), off ? OFF : hex, !off || isOpenable(e)),
     ...(value
       ? topLine(e.area || e.domain, off ? DIM : MUTED, value, off ? DIM : rgba(hex))
       : areaLabel(e.area || e.domain, off ? DIM : MUTED)),
     nameLabel(e.name, off ? MUTED : WHITE),
+    ...listBar(index, total),
   ];
-  if (at !== null && (!off || isOpenable(e))) elements.push(...bar(Math.round(at), hex));
-  return elements;
 }
 
 export function moveScreen(e: Entity, index: number, total: number): Element[] {
@@ -55,6 +54,7 @@ export function moveScreen(e: Entity, index: number, total: number): Element[] {
     iconElement(iconOf(e, position(e)), hex, true),
     ...topLine(t.move, MUTED, value, WHITE),
     nameLabel(e.name, WHITE),
+    ...listBar(index, total),
   ];
 }
 
