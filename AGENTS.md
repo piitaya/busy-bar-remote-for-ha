@@ -73,6 +73,8 @@ Other differences are in behavior, and `api_version` does not guard against them
 
 On 1.5.1 `device.DisplayClear` is refused (409) while the BUSY or CUSTOM timer runs: catch it.
 
+Anything that draws at a higher priority, such as a notification, takes the screen. The BUSY Bar drops the app's elements, refuses its draws (409) meanwhile, and shows `Loading...` afterwards until the app draws again. `device.DisplayClear` with an empty `element_ids` deletes nothing and is refused (400) once the app's elements are gone, on 1.4.1 and 1.5.1: `src/ui/display.ts` asks every 2 s and then draws everything again. Do not redraw the whole screen on a timer instead: drawing an element again restarts its scrolling.
+
 Check the app on 1.3.1 too: `busy-emulator firmware use 1.3.1`, `busy-emulator dev --once`, a few seconds later `busy-emulator logs --since-run`, then `busy-emulator firmware use latest`. Tell the person that you switched.
 
 ### Settings

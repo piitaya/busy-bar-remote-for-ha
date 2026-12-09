@@ -9,6 +9,9 @@ export type Device = {
 type Shown = { type: Element["type"]; json: string; el?: Element; hidden?: boolean };
 type Display = { update(): void; stop(): void };
 
+export const CHECK_MS = 2000;
+const NOTHING_SHOWN = 400;
+
 const EMPTY_XPM = "! XPM2\n1 1 1 1\n. c none\n.";
 
 function hidden(el: Element): Element | null {
@@ -36,6 +39,28 @@ export function createDisplay(
   let drawing = false;
   let dirty = false;
   let stopped = false;
+  let check: ReturnType<typeof setInterval> | null = null;
+
+  async function restoreIfTaken(): Promise<void> {
+    try {
+      await device.DisplayClear({ application_name: app, element_ids: [] });
+    } catch (err) {
+      if ((err as { status?: number } | null)?.status === NOTHING_SHOWN) {
+        shown = new Map();
+        dirty = true;
+      }
+    }
+    await flush();
+  }
+
+  function run(work: () => Promise<void>): void {
+    drawing = true;
+    work()
+      .catch(report)
+      .finally(() => {
+        drawing = false;
+      });
+  }
 
   async function flush(): Promise<void> {
     while (dirty && !stopped) {
@@ -93,20 +118,19 @@ export function createDisplay(
   }
 
   function update(): void {
+    if (stopped) return;
     dirty = true;
-    if (drawing) return;
-    drawing = true;
-    flush()
-      .catch(report)
-      .finally(() => {
-        drawing = false;
-      });
+    check ??= setInterval(() => {
+      if (!drawing) run(restoreIfTaken);
+    }, CHECK_MS);
+    if (!drawing) run(flush);
   }
 
   return {
     update,
     stop() {
       stopped = true;
+      if (check !== null) clearInterval(check);
     },
   };
 }
