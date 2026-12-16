@@ -3,6 +3,7 @@ import {
   APPLY_MS,
   BACK_LAG_MS,
   createApp,
+  HOLD_MS,
   IDLE_MS,
   PULSE_MS,
   REFRESH_MS,
@@ -96,6 +97,35 @@ describe("createApp", () => {
 
     await wait(SETTLE_MS);
     expect(textOf(app, "value")).toBe("100%");
+  });
+
+  it("keeps a color just set while Home Assistant still reports the old one", async () => {
+    const lamp = (hue: number) => [
+      entity({ supportsLevel: false, supportsColor: true, colorMode: "color", hue, saturation: 100 }),
+    ];
+    const { app } = setup([30, 30, 30, 30, 30, 30].map((hue) => Promise.resolve(lamp(hue))));
+    app.start();
+    await wait(0);
+    app.input(short("ok"));
+    expect(textOf(app, "name")).toBe("Orange");
+    for (let i = 0; i < 3; i++) app.input(wheel(1));
+    await wait(APPLY_MS + TURNING_MS);
+    expect(textOf(app, "name")).toBe("Yellow");
+
+    await wait(HOLD_MS + REFRESH_MS);
+    expect(textOf(app, "name")).toBe("Orange");
+  });
+
+  it("follows the position a cover reports while it moves", async () => {
+    const shutter = (level: number, state: string) => [entity({ id: "cover.a", domain: "cover", level, state })];
+    const { app } = setup([Promise.resolve(shutter(50, "open")), Promise.resolve(shutter(52, "opening"))]);
+    app.start();
+    await wait(0);
+    app.input(short("ok"));
+    app.input(wheel(1));
+    expect(textOf(app, "name")).toBe("55%");
+    await wait(APPLY_MS + TURNING_MS);
+    expect(textOf(app, "name")).toBe("52%");
   });
 
   it("runs one refresh at a time and stops them all on quit", async () => {
