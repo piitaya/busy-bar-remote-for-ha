@@ -64,11 +64,23 @@ export function pulse(count: number): AnimationElement {
 const track = () =>
   rect({ id: "track", x: 0, y: BAR_Y, width: WIDTH, height: BAR_H, fill: "solid", fill_colors: [TRACK] });
 
+const GLOW_MIN = 4;
+const GLOW_MAX = 12;
+
 export function stepBar(index: number, count: number, hex: string): Element[] {
-  const x = Math.round((WIDTH * index) / count);
-  const width = Math.max(1, Math.round((WIDTH * (index + 1)) / count) - x);
-  return [track(), rect({ id: "bar", x, y: BAR_Y, width, height: BAR_H, fill: "solid", fill_colors: [rgba(hex)] })];
+  const half = Math.max(GLOW_MIN, Math.min(GLOW_MAX, Math.round(WIDTH / count)));
+  const mid = count > 1 ? half + Math.round(((WIDTH - 2 * half) * index) / (count - 1)) : WIDTH / 2;
+  const glow = { y: BAR_Y, width: half, height: BAR_H, fill: "gradient_h" as const };
+  return [
+    track(),
+    rect({ id: "bar", x: mid - half, ...glow, fill_colors: [`#${hex}00`, rgba(hex)] }),
+    rect({ id: "bar_end", x: mid, ...glow, fill_colors: [rgba(hex), `#${hex}00`] }),
+  ];
 }
+
+const LIST_GLOW = "808080";
+
+export const listBar = (index: number, count: number): Element[] => (count > 1 ? stepBar(index, count, LIST_GLOW) : []);
 
 export function bar(level: number, hex: string): Element[] {
   if (level <= 0) return [track()];

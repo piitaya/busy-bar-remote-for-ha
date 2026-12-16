@@ -64,10 +64,24 @@ describe("motionOf", () => {
 
 describe("entityScreen", () => {
   it("plays the animation in place of the icon", () => {
-    const ids = (e: Parameters<typeof entityScreen>[0]) => entityScreen(e).map((el) => el.id);
+    const ids = (e: Parameters<typeof entityScreen>[0]) => entityScreen(e, 0, 1).map((el) => el.id);
     expect(ids(entity({ domain: "fan", state: "on" }))).toContain("motion");
     expect(ids(entity({ domain: "fan", state: "on" }))).not.toContain("icon");
     expect(ids(entity({ domain: "fan", state: "off" }))).toContain("icon");
+  });
+
+  it("shows where the entity is in the list", () => {
+    const glow = (index: number, total: number) =>
+      entityScreen(entity({ domain: "light", state: "on", level: 80 }), index, total).filter((el) =>
+        el.id.startsWith("bar"),
+      );
+    expect(glow(3, 12)).toMatchObject([
+      { id: "bar", x: 16, width: 6 },
+      { id: "bar_end", x: 22, width: 6 },
+    ]);
+    expect(glow(0, 12)).toMatchObject([{ x: 0 }, { x: 6 }]);
+    expect(glow(49, 50)).toMatchObject([{ x: 64 }, { x: 68, width: 4 }]);
+    expect(glow(0, 1)).toEqual([]);
   });
 });
 

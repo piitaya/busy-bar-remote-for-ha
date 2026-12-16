@@ -133,7 +133,11 @@ export function createApp(ha: Ha, { label, order, redraw, report, demo = false }
     }
     const text = notice?.id === e.id ? notice.text : undefined;
     const help = demo ? t.demoListHelp : t.listHelp;
-    return { front: entityScreen(e, text), key: "list", back: () => backList(entities, index, help) };
+    return {
+      front: entityScreen(e, index, entities.length, text),
+      key: "list",
+      back: () => backList(entities, index, help),
+    };
   }
 
   function accept(next: Entity[]): void {
