@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDisplay, type Device } from "../src/ui/display";
+import { CHECK_MS, createDisplay, type Device } from "../src/ui/display";
 import { rect, text, type Element } from "../src/ui/parts";
 
 function fakeDevice() {
@@ -90,6 +90,44 @@ describe("createDisplay", () => {
     await flush();
     expect(report).toHaveBeenCalledOnce();
     expect(draws).toEqual([["a"]]);
+  });
+
+  describe("when another app took the screen", () => {
+    const refused = (status: number) => Object.assign(new Error(`HTTP ${status}`), { status });
+
+    async function afterCheck(answer: Error | null) {
+      vi.useFakeTimers();
+      const { device, draws, clears } = fakeDevice();
+      const display = createDisplay(device, "app", () => [label("a", "1"), label("b", "1")], vi.fn());
+      display.update();
+      await vi.advanceTimersByTimeAsync(0);
+      if (answer) vi.mocked(device.DisplayClear).mockRejectedValueOnce(answer);
+      await vi.advanceTimersByTimeAsync(CHECK_MS);
+      display.stop();
+      await vi.advanceTimersByTimeAsync(CHECK_MS * 3);
+      vi.useRealTimers();
+      return { draws, clears, checks: vi.mocked(device.DisplayClear).mock.calls.length };
+    }
+
+    it("draws everything again once the BUSY Bar says nothing of the app is shown", async () => {
+      const { draws } = await afterCheck(refused(400));
+      expect(draws).toEqual([
+        ["a", "b"],
+        ["a", "b"],
+      ]);
+    });
+
+    it("asks without deleting anything, leaves the screen alone when it is intact, and stops asking", async () => {
+      const { draws, clears, checks } = await afterCheck(null);
+      expect(draws).toEqual([["a", "b"]]);
+      expect(clears).toEqual([[]]);
+      expect(checks).toBe(1);
+    });
+
+    it("leaves the screen alone when the check fails for another reason", async () => {
+      const { draws } = await afterCheck(refused(409));
+      expect(draws).toEqual([["a", "b"]]);
+    });
   });
 
   it("sends again what a failed draw did not show", async () => {
