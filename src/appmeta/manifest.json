@@ -2,7 +2,7 @@
   "format_version": 1,
   "id": "io.github.piitaya.remote_for_ha",
   "name": "Remote for HA",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "api_version": "27.15.0",
   "description": "Home Assistant remote built around the wheel",
   "author": "Paul Bottein",

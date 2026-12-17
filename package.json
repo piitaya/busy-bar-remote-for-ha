@@ -1,7 +1,7 @@
 {
   "name": "ha-busy-bar",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fast Home Assistant remote built around the wheel",
   "author": "Paul Bottein",
   "type": "module",
